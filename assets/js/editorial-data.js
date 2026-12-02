@@ -1,29 +1,29 @@
 window.editorialData = {
-  "updatedAt": "2026-11-29",
+  "updatedAt": "2026-12-02",
   "refreshEveryDays": 2,
   "categories": {
     "noticias": {
       "label": "Noticias",
       "items": [
         {
-          "title": "Best Cyber Monday 2026 tech and PC hardware deals live",
-          "source": "Tom's Hardware",
-          "url": "https://www.tomshardware.com/live/news/cyber-monday-deals-2026",
-          "date": "2026-11-29",
+          "title": "7 Major Business Rivalries That Shaped the Tech Industry in 2026",
+          "source": "Analytics Insight",
+          "url": "https://www.analyticsinsight.net/photo/7-major-business-rivalries-that-shaped-the-tech-industry-in-2026",
+          "date": "2026-12-02",
           "tag": "Radar tech",
           "featured": true,
           "image": "assets/img/astronaut-earth.png",
-          "summary": "Black Friday is over, and Cyber Monday has arrived. In PC gaming and tech hardware, that means more big savings on all your favorite brands from vendors like Amazon, Newegg, Best Buy, and Walmart. While Cyber M..."
+          "summary": "OpenAI vs Anthropic vs Google The race to build advanced AI models intensified in 2026, with OpenAI, Anthropic and Google competing for users, enterprise customers and developer spending. Their battles extended..."
         },
         {
-          "title": "Why the Blue Tsunami may help Microsoft",
-          "source": "Computerworld",
-          "url": "https://www.computerworld.com/article/4251640/why-the-blue-tsunami-may-help-microsoft.html",
-          "date": "2026-11-25",
+          "title": "Best Cyber Monday 2026 tech deals live",
+          "source": "Tom's Hardware",
+          "url": "https://www.tomshardware.com/live/news/best-cyber-monday-tech-deals-2026",
+          "date": "2026-11-30",
           "tag": "Radar tech",
           "featured": false,
           "image": "assets/img/astronaut-earth.png",
-          "summary": "The 2026 midterm election results that will usher in Democratic control of the House and Senate will likely prove be a reckoning for Big Tech, especially Big AI. People voted en masse to tell politicians it was..."
+          "summary": "Cyber Monday has officially arrived, and the deals are hot! Perhaps your last chance of the year to grab a great deal on some PC hardware and tech, and given the state of the PC gaming market right now, your la..."
         }
       ]
     }
