@@ -1,29 +1,29 @@
 window.editorialData = {
-  "updatedAt": "2026-12-02",
+  "updatedAt": "2026-12-04",
   "refreshEveryDays": 2,
   "categories": {
     "noticias": {
       "label": "Noticias",
       "items": [
         {
-          "title": "7 Major Business Rivalries That Shaped the Tech Industry in 2026",
+          "title": "Matt Garman: The AWS CEO Leading Amazon's Enterprise AI Expansion",
           "source": "Analytics Insight",
-          "url": "https://www.analyticsinsight.net/photo/7-major-business-rivalries-that-shaped-the-tech-industry-in-2026",
-          "date": "2026-12-02",
+          "url": "https://www.analyticsinsight.net/cxo-insights/matt-garman-the-aws-ceo-leading-amazons-enterprise-ai-expansion",
+          "date": "2026-12-04",
           "tag": "Radar tech",
           "featured": true,
           "image": "assets/img/astronaut-earth.png",
-          "summary": "OpenAI vs Anthropic vs Google The race to build advanced AI models intensified in 2026, with OpenAI, Anthropic and Google competing for users, enterprise customers and developer spending. Their battles extended..."
+          "summary": "Overview: Matt Garman wants AWS to become a leading platform for enterprise AI, AI agents and cloud services. Amazon is expanding its Trainium chips and NVIDIA GPU capacity to meet rising AI demand. Partnership..."
         },
         {
-          "title": "Best Cyber Monday 2026 tech deals live",
-          "source": "Tom's Hardware",
-          "url": "https://www.tomshardware.com/live/news/best-cyber-monday-tech-deals-2026",
-          "date": "2026-11-30",
+          "title": "Best laptops 2026: Premium, budget, gaming, 2-in-1, and more",
+          "source": "PCWorld",
+          "url": "https://www.pcworld.com/article/436674/best-pc-laptops.html",
+          "date": "2026-12-03",
           "tag": "Radar tech",
           "featured": false,
           "image": "assets/img/astronaut-earth.png",
-          "summary": "Cyber Monday has officially arrived, and the deals are hot! Perhaps your last chance of the year to grab a great deal on some PC hardware and tech, and given the state of the PC gaming market right now, your la..."
+          "summary": "PCWorld has been testing and writing about PCs since 1983. That’s a long time! Today, we put more than 70 laptops through our review process every year, covering everything from affordable everyday laptops to p..."
         }
       ]
     }
