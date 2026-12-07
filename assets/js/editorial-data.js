@@ -1,29 +1,29 @@
 window.editorialData = {
-  "updatedAt": "2026-12-05",
+  "updatedAt": "2026-12-07",
   "refreshEveryDays": 2,
   "categories": {
     "noticias": {
       "label": "Noticias",
       "items": [
         {
-          "title": "Pipeline feeding xAI’s Colossus 2 data center vents 219 tonnes of natural gas to the atmosphere in 20 minutes",
-          "source": "Tom's Hardware",
-          "url": "https://www.tomshardware.com/tech-industry/data-centers/pipeline-feeding-xais-colossus-2-data-center-vents-219-tons-of-natural-gas-to-the-atmosphere-loss-of-air-pressure-in-safety-systems-triggered-emergency-discharge",
-          "date": "2026-12-05",
+          "title": "To run large AI models locally, look to the mini-desktop",
+          "source": "Computerworld",
+          "url": "https://www.computerworld.com/article/4251669/to-run-large-ai-models-locally-look-to-the-mini-desktop.html",
+          "date": "2026-12-07",
           "tag": "Radar tech",
           "featured": true,
           "image": "assets/img/astronaut-earth.png",
-          "summary": "The sheer size and rapid development of xAI's Colossus 2 datacenter are breathtaking, but a recent event in the gas pipeline feeding it turned that adjective a little too literal. On Oct. 5 there was a signific..."
+          "summary": "OpenAI CEO Sam Altman caused a stir recently by suggesting that memory is wasted in PCs because it sits idle 95% of the time. The scarce resource, he argued, is better used in the cloud where it can be shared..."
         },
         {
-          "title": "PL das big techs: o que muda de verdade para lojas de apps, buscas e marketplaces no Brasil?",
-          "source": "Canaltech",
-          "url": "https://canaltech.com.br/mercado/pl-das-big-techs-o-que-muda-de-verdade-para-lojas-de-apps-buscas-e-marketplaces-no-brasil/",
-          "date": "2026-12-04",
+          "title": "Intel Core 2000 'Raptor Lake Next' desktop and mobile SKU leak reveals almost identical specs to older Raptor Lake CPUs — chips said to offer affordable DDR4-compatible alternatives to Nova Lake chips",
+          "source": "Tom's Hardware",
+          "url": "https://www.tomshardware.com/pc-components/cpus/intel-core-2000-raptor-lake-next-desktop-and-mobile-sku-leak-reveals-almost-identical-specs-to-older-raptor-lake-cpus-chips-said-to-offer-affordable-ddr4-compatible-alternatives-to-nova-lake-chips",
+          "date": "2026-12-07",
           "tag": "Radar tech",
           "featured": false,
           "image": "assets/img/astronaut-earth.png",
-          "summary": "PL das big techs: o que muda de verdade para lojas de apps, buscas e marketplaces no Brasil? A Câmara dos Deputados aprovou o Projeto de Lei 4675/2025, também conhecido como PL das Big Techs . O texto tem regra..."
+          "summary": "Leaker jaykihn0 on X posted SKUs for Raptor Lake Next chips, comparing them to previous Raptor Lake chips across both desktop and mobile. According to the lists, Intel is set to offer four SKUs on desktop, whic..."
         }
       ]
     }
