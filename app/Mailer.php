@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/Config.php';
+require_once __DIR__ . '/Validation.php';
+require_once __DIR__ . '/Logger.php';
+
 function email_escape(string $value): string
 {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -9,76 +13,77 @@ function email_escape(string $value): string
 
 function clean_header_value(string $value): string
 {
-    return trim(str_replace(["\r", "\n"], '', $value));
+    $cleaned = preg_replace('/[\x00-\x1F\x7F]+/', '', $value) ?? '';
+    return trim($cleaned);
 }
 
 function clean_email_address(string $value): string
 {
     $email = normalize_email($value);
-
-    return filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : '';
+    return is_valid_email($email) ? $email : '';
 }
 
-function site_config(): array
+function encode_mail_header(string $value): string
 {
-    static $config = null;
-
-    if ($config === null) {
-        $config = require dirname(__DIR__) . '/config/legal.php';
+    $value = clean_header_value($value);
+    if ($value === '') {
+        return '';
     }
 
-    return $config;
-}
-
-function site_origin(): string
-{
-    $config = site_config();
-    $domain = strtolower((string) ($config['domain'] ?? 'encontreaquitech.com'));
-    $domain = preg_replace('/[^a-z0-9.-]/', '', $domain) ?: 'encontreaquitech.com';
-
-    return 'https://' . $domain;
-}
-
-function build_site_url(string $path): string
-{
-    return rtrim(site_origin(), '/') . '/' . ltrim($path, '/');
-}
-
-function mail_settings(): array
-{
-    $config = site_config();
-    $domain = strtolower((string) ($config['domain'] ?? 'encontreaquitech.com'));
-    $domain = preg_replace('/[^a-z0-9.-]/', '', $domain) ?: 'encontreaquitech.com';
-
-    $fromEmail = clean_email_address((string) getenv('EAT_MAIL_FROM'));
-    if ($fromEmail === '') {
-        $fromEmail = 'seguranca@' . $domain;
+    if (preg_match('/^[\x20-\x7E]+$/', $value)) {
+        return $value;
     }
 
-    $replyTo = clean_email_address((string) getenv('EAT_MAIL_REPLY_TO'));
-    if ($replyTo === '') {
-        $replyTo = clean_email_address((string) ($config['contact_email'] ?? ''));
+    if (function_exists('mb_encode_mimeheader')) {
+        return mb_encode_mimeheader($value, 'UTF-8', 'B', "\r\n");
     }
 
-    $fromName = getenv('EAT_MAIL_FROM_NAME');
-    if ($fromName === false || $fromName === '') {
-        $fromName = (string) ($config['site_name'] ?? 'Encontre Aqui Tech');
-    }
-
-    return [
-        'from_name' => clean_header_value((string) $fromName),
-        'from_email' => $fromEmail,
-        'reply_to' => $replyTo,
-    ];
+    return '=?UTF-8?B?' . base64_encode($value) . '?=';
 }
 
 function encode_mail_subject(string $subject): string
 {
-    if (function_exists('mb_encode_mimeheader')) {
-        return mb_encode_mimeheader($subject, 'UTF-8', 'B', "\r\n");
+    return encode_mail_header($subject);
+}
+
+function format_mail_address_header(string $name, string $email): string
+{
+    $cleanName = clean_header_value($name);
+    if ($cleanName === '') {
+        return $email;
     }
 
-    return '=?UTF-8?B?' . base64_encode($subject) . '?=';
+    if (preg_match('/^[\x20-\x7E]+$/', $cleanName)) {
+        $escapedName = str_replace(['\\', '"'], ['\\\\', '\\"'], $cleanName);
+        return '"' . $escapedName . '" <' . $email . '>';
+    }
+
+    return encode_mail_header($cleanName) . ' <' . $email . '>';
+}
+
+function mail_settings(): array
+{
+    $config = legal_config();
+    $domain = site_domain();
+
+    $fromEmail = clean_email_address(env_value('EAT_MAIL_FROM'));
+    if ($fromEmail === '') {
+        $fromEmail = 'seguranca@' . $domain;
+    }
+
+    $replyTo = clean_email_address(env_value('EAT_MAIL_REPLY_TO'));
+    if ($replyTo === '') {
+        $replyTo = clean_email_address((string) ($config['contact_email'] ?? ''));
+    }
+
+    $fromName = env_value('EAT_MAIL_FROM_NAME', (string) ($config['site_name'] ?? 'Encontre Aqui Tech'));
+
+    return [
+        'from_name' => clean_header_value($fromName),
+        'from_email' => $fromEmail,
+        'reply_to' => $replyTo,
+        'domain' => $domain,
+    ];
 }
 
 function send_html_mail(string $toEmail, string $subject, string $htmlBody, string $textBody): bool
@@ -89,35 +94,43 @@ function send_html_mail(string $toEmail, string $subject, string $htmlBody, stri
     }
 
     if (!function_exists('mail')) {
-        error_log('Função mail() indisponível no servidor.');
+        log_backend_event('error', 'mail_function_unavailable');
         return false;
     }
 
     $settings = mail_settings();
     $boundary = 'eat_' . bin2hex(random_bytes(12));
+    $messageId = '<' . bin2hex(random_bytes(16)) . '@' . $settings['domain'] . '>';
+
     $headers = [
         'MIME-Version: 1.0',
+        'Date: ' . gmdate('D, d M Y H:i:s +0000'),
+        'Message-ID: ' . $messageId,
+        'From: ' . format_mail_address_header($settings['from_name'], $settings['from_email']),
+        'Auto-Submitted: auto-generated',
+        'X-Auto-Response-Suppress: All',
         'Content-Type: multipart/alternative; boundary="' . $boundary . '"',
-        'From: ' . $settings['from_name'] . ' <' . $settings['from_email'] . '>',
-        'X-Mailer: PHP/' . phpversion(),
     ];
 
     if ($settings['reply_to'] !== '') {
         $headers[] = 'Reply-To: ' . $settings['reply_to'];
     }
 
+    $encodedText = rtrim(chunk_split(base64_encode($textBody), 76, "\r\n"));
+    $encodedHtml = rtrim(chunk_split(base64_encode($htmlBody), 76, "\r\n"));
+
     $message = implode("\r\n", [
         '--' . $boundary,
         'Content-Type: text/plain; charset=UTF-8',
-        'Content-Transfer-Encoding: 8bit',
+        'Content-Transfer-Encoding: base64',
         '',
-        $textBody,
+        $encodedText,
         '',
         '--' . $boundary,
         'Content-Type: text/html; charset=UTF-8',
-        'Content-Transfer-Encoding: 8bit',
+        'Content-Transfer-Encoding: base64',
         '',
-        $htmlBody,
+        $encodedHtml,
         '',
         '--' . $boundary . '--',
     ]);
@@ -125,7 +138,7 @@ function send_html_mail(string $toEmail, string $subject, string $htmlBody, stri
     try {
         return mail($toEmail, encode_mail_subject($subject), $message, implode("\r\n", $headers));
     } catch (Throwable $exception) {
-        error_log('Falha ao chamar mail(): ' . $exception->getMessage());
+        log_backend_exception($exception, 'mail_dispatch_failed');
         return false;
     }
 }
@@ -213,7 +226,7 @@ function render_security_email(array $content): string
 
 function password_reset_email(array $user, string $resetUrl, int $expiresMinutes): array
 {
-    $config = site_config();
+    $config = legal_config();
     $siteName = (string) ($config['site_name'] ?? 'Encontre Aqui Tech');
     $supportEmail = (string) ($config['contact_email'] ?? 'contato@encontreaquitech.com');
     $name = get_first_name((string) ($user['name'] ?? ''));
@@ -248,7 +261,7 @@ function password_reset_email(array $user, string $resetUrl, int $expiresMinutes
 
 function password_changed_email(array $user): array
 {
-    $config = site_config();
+    $config = legal_config();
     $siteName = (string) ($config['site_name'] ?? 'Encontre Aqui Tech');
     $supportEmail = (string) ($config['contact_email'] ?? 'contato@encontreaquitech.com');
     $name = get_first_name((string) ($user['name'] ?? ''));
@@ -288,6 +301,6 @@ function get_first_name(string $name): string
         return 'visitante';
     }
 
-    $parts = preg_split('/\s+/', $name);
+    $parts = preg_split('/\s+/u', $name);
     return $parts[0] ?? 'visitante';
 }

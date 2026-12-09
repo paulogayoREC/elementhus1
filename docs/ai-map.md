@@ -23,8 +23,9 @@ Mapa curto para orientar o Codex no projeto `encontreaquitech.com` sem carregar 
 - Pagina editorial publicada: `noticias.html`, com a noticia principal e o arquivo de noticias anteriores.
 - Palavra-chave `notícia nova` ou `noticia nova`: atualizar juntos a area `Notícias Tech` da home em `index.html` e o destaque principal de `noticias.html`; na home, manter dois cards com a noticia mais recente a esquerda e a anterior a direita, usando `data-home-news-date`; a materia principal deve ter design/estrutura especial e livre para o tema, enquanto o destaque anterior vai para `Continue no radar`.
 - Regras editoriais: `docs/regras-editoriais.md`.
-- Login/cadastro/sessao: `assets/js/auth.js`, `api/login.php`, `api/register.php`, `api/session.php`, `app/bootstrap.php`.
-- Comentarios: `assets/js/main.js`, `api/comments.php`, `api/article-comments.php`, `app/CommentStorage.php`, `app/ArticleCommentStorage.php`.
+- Login/cadastro/sessao: `assets/js/auth.js`, `api/login.php`, `api/register.php`, `api/session.php`, `api/logout.php`, `app/bootstrap.php`, `app/Security.php`, `app/UserStorage.php`.
+- Nucleo backend (`app/`): `Config.php`, `Logger.php`, `Validation.php`, `Http.php`, `Security.php`, `RateLimiter.php`, `SchemaManager.php`, `Database.php`, `Mailer.php`.
+- Comentarios e avaliacoes: `assets/js/main.js`, `api/comments.php`, `api/article-comments.php`, `api/lofi-ratings.php`, `app/CommentStorage.php`, `app/ArticleCommentStorage.php`, `app/LofiRatingStorage.php`.
 - Redefinicao de senha: `resetar-senha.html`, `assets/js/password-reset.js`, `api/request-password-reset.php`, `api/reset-password.php`, `app/PasswordResetStorage.php`.
 - Banco: `database/schema.sql`, `database/migrations/*.sql`, `app/Database.php`, `config/database.php`.
 - SEO e indexacao: paginas `.html`, `robots.txt`, `site.webmanifest`, `_headers`.

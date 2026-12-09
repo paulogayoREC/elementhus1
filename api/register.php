@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/app/bootstrap.php';
 require dirname(__DIR__) . '/app/Database.php';
+require dirname(__DIR__) . '/app/UserStorage.php';
 
 require_post();
 require_csrf();
 
-$legal = require dirname(__DIR__) . '/config/legal.php';
+$legal = legal_config();
 $data = request_json();
 
 $name = clean_text($data['name'] ?? '', 120);
@@ -39,12 +40,12 @@ if ($name === '') {
     $errors['name'] = 'Informe seu nome completo.';
 }
 
-if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+if (!is_valid_email($email)) {
     $errors['email'] = 'Informe um e-mail válido.';
 }
 
 if (!password_is_strong($password)) {
-    $errors['password'] = 'Use no mínimo 8 caracteres, com maiúscula, minúscula e número.';
+    $errors['password'] = 'Use entre 8 e 128 caracteres, com maiúscula, minúscula e número.';
 }
 
 if ($password !== $passwordConfirmation) {
@@ -66,10 +67,7 @@ if ($errors) {
 try {
     $pdo = Database::connection();
 
-    $exists = $pdo->prepare('SELECT id FROM users WHERE email = :email LIMIT 1');
-    $exists->execute(['email' => $email]);
-
-    if ($exists->fetch()) {
+    if (user_email_exists($pdo, $email)) {
         json_response([
             'ok' => false,
             'message' => 'Este e-mail já está cadastrado. Entre com sua senha ou use outro e-mail.',
@@ -79,59 +77,25 @@ try {
         ], 409);
     }
 
-    $passwordHash = password_hash($password, PASSWORD_DEFAULT);
-
-    $insert = $pdo->prepare(
-        'INSERT INTO users (
-            name,
-            email,
-            password_hash,
-            terms_accepted,
-            terms_accepted_at,
-            terms_version,
-            privacy_version,
-            terms_accepted_ip,
-            terms_accepted_user_agent
-        ) VALUES (
-            :name,
-            :email,
-            :password_hash,
-            :terms_accepted,
-            :terms_accepted_at,
-            :terms_version,
-            :privacy_version,
-            :terms_accepted_ip,
-            :terms_accepted_user_agent
-        )'
+    $user = create_user_account(
+        $pdo,
+        $name,
+        $email,
+        password_hash($password, PASSWORD_DEFAULT),
+        $termsAccepted,
+        (string) ($legal['terms_version'] ?? ''),
+        (string) ($legal['privacy_version'] ?? ''),
+        client_ip(),
+        client_user_agent()
     );
 
-    $insert->execute([
-        'name' => $name,
-        'email' => $email,
-        'password_hash' => $passwordHash,
-        'terms_accepted' => $termsAccepted ? 1 : 0,
-        'terms_accepted_at' => gmdate('Y-m-d H:i:s'),
-        'terms_version' => (string) $legal['terms_version'],
-        'privacy_version' => (string) $legal['privacy_version'],
-        'terms_accepted_ip' => client_ip(),
-        'terms_accepted_user_agent' => client_user_agent(),
-    ]);
-
-    $user = [
-        'id' => (int) $pdo->lastInsertId(),
-        'name' => $name,
-        'email' => $email,
-    ];
-
-    session_regenerate_id(true);
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-    $_SESSION['user'] = session_user_payload($user);
+    $sessionUser = regenerate_authenticated_session($user);
 
     json_response([
         'ok' => true,
         'message' => 'Cadastro concluído. Você já está conectado.',
         'csrfToken' => csrf_token(),
-        'user' => $_SESSION['user'],
+        'user' => $sessionUser,
     ], 201);
 } catch (PDOException $exception) {
     if ($exception->getCode() === '23000') {
@@ -144,13 +108,13 @@ try {
         ], 409);
     }
 
-    error_log($exception->getMessage());
+    log_backend_exception($exception, 'register_db_error');
     json_response([
         'ok' => false,
         'message' => 'Não foi possível criar o cadastro agora. Tente novamente em instantes.',
     ], 500);
 } catch (Throwable $exception) {
-    error_log($exception->getMessage());
+    log_backend_exception($exception, 'register_failed');
     json_response([
         'ok' => false,
         'message' => safe_database_error_message(

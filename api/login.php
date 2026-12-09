@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/app/bootstrap.php';
 require dirname(__DIR__) . '/app/Database.php';
+require dirname(__DIR__) . '/app/UserStorage.php';
 
 require_post();
 require_csrf();
@@ -38,20 +39,26 @@ if ($email !== '') {
     );
 }
 
-if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') {
+if (!is_valid_email($email) || $password === '') {
     json_response([
         'ok' => false,
         'message' => 'Informe e-mail e senha para entrar.',
     ], 422);
 }
 
+if (password_exceeds_login_limit($password)) {
+    json_response([
+        'ok' => false,
+        'message' => 'Não foi possível entrar. Confira e-mail e senha ou use Esqueci minha senha.',
+    ], 401);
+}
+
 try {
     $pdo = Database::connection();
-    $statement = $pdo->prepare('SELECT id, name, email, password_hash FROM users WHERE email = :email LIMIT 1');
-    $statement->execute(['email' => $email]);
-    $user = $statement->fetch();
+    $user = find_user_by_email($pdo, $email);
+    $storedHash = $user !== null ? (string) $user['password_hash'] : null;
 
-    if (!$user || !password_verify($password, (string) $user['password_hash'])) {
+    if (!verify_password_constant_time($password, $storedHash) || $user === null) {
         json_response([
             'ok' => false,
             'message' => 'Não foi possível entrar. Confira e-mail e senha ou use Esqueci minha senha.',
@@ -59,32 +66,20 @@ try {
     }
 
     if (password_needs_rehash((string) $user['password_hash'], PASSWORD_DEFAULT)) {
-        $rehash = $pdo->prepare(
-            'UPDATE users
-             SET password_hash = :password_hash,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE id = :id'
-        );
-        $rehash->execute([
-            'password_hash' => password_hash($password, PASSWORD_DEFAULT),
-            'id' => (int) $user['id'],
-        ]);
+        update_user_password_hash($pdo, (int) $user['id'], password_hash($password, PASSWORD_DEFAULT));
     }
 
-    session_regenerate_id(true);
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-    $_SESSION['user'] = session_user_payload($user);
-
+    $sessionUser = regenerate_authenticated_session($user);
     clear_rate_limit('login-credential', $email . '|' . $clientIp);
 
     json_response([
         'ok' => true,
         'message' => 'Login realizado com sucesso.',
         'csrfToken' => csrf_token(),
-        'user' => $_SESSION['user'],
+        'user' => $sessionUser,
     ]);
 } catch (Throwable $exception) {
-    error_log($exception->getMessage());
+    log_backend_exception($exception, 'login_failed');
     json_response([
         'ok' => false,
         'message' => safe_database_error_message(

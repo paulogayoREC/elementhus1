@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 final class Database
 {
-    private static $connection = null;
+    private static ?PDO $connection = null;
 
     public static function connection(): PDO
     {
@@ -21,6 +21,10 @@ final class Database
         }
 
         $config = require dirname(__DIR__) . '/config/database.php';
+        if (!is_array($config)) {
+            throw new RuntimeException('Configuração do banco de dados incompleta.');
+        }
+
         foreach (['host', 'name', 'user'] as $requiredKey) {
             if (empty($config[$requiredKey])) {
                 throw new RuntimeException('Configuração do banco de dados incompleta.');
@@ -34,9 +38,7 @@ final class Database
         );
 
         if (
-            strpos($password, 'COLOQUE_A_SENHA') !== false
-            || strpos($password, 'SENHA_DO_MYSQL') !== false
-            || strpos($password, 'SUA_SENHA_REAL') !== false
+            self::isPlaceholderPassword($password)
             || ($usesHostingerDefaults && $password === '')
         ) {
             throw new RuntimeException('Senha do banco de dados não configurada.');
@@ -44,18 +46,33 @@ final class Database
 
         $dsn = sprintf(
             'mysql:host=%s;port=%s;dbname=%s;charset=%s',
-            $config['host'],
-            $config['port'] ?: '3306',
-            $config['name'],
-            $config['charset'] ?: 'utf8mb4'
+            (string) $config['host'],
+            (string) ($config['port'] ?: '3306'),
+            (string) $config['name'],
+            (string) ($config['charset'] ?: 'utf8mb4')
         );
 
-        self::$connection = new PDO($dsn, (string) $config['user'], $password, [
+        $pdo = new PDO($dsn, (string) $config['user'], $password, [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES => false,
+            PDO::ATTR_TIMEOUT => 5,
         ]);
 
+        // Mantém todas as colunas TIMESTAMP/CURRENT_TIMESTAMP alinhadas com gmdate() em UTC.
+        $pdo->exec("SET time_zone = '+00:00'");
+
+        self::$connection = $pdo;
+
         return self::$connection;
+    }
+
+    public static function isPlaceholderPassword(string $password): bool
+    {
+        return (
+            strpos($password, 'COLOQUE_A_SENHA') !== false
+            || strpos($password, 'SENHA_DO_MYSQL') !== false
+            || strpos($password, 'SUA_SENHA_REAL') !== false
+        );
     }
 }

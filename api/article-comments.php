@@ -6,9 +6,9 @@ require dirname(__DIR__) . '/app/bootstrap.php';
 require dirname(__DIR__) . '/app/Database.php';
 require dirname(__DIR__) . '/app/ArticleCommentStorage.php';
 
-$method = $_SERVER['REQUEST_METHOD'] ?? '';
+require_method(['GET', 'POST']);
 
-if ($method === 'GET') {
+if (request_method() === 'GET') {
     $contentSlug = clean_text($_GET['content'] ?? '', 120);
 
     if ($contentSlug === '') {
@@ -18,34 +18,26 @@ if ($method === 'GET') {
         ], 422);
     }
 
+    if (!is_valid_slug($contentSlug)) {
+        json_response([
+            'ok' => false,
+            'message' => 'Identificador do conteúdo inválido.',
+        ], 422);
+    }
+
     try {
         $pdo = Database::connection();
         ensure_article_comments_table($pdo);
 
-        $limit = (int) ($_GET['limit'] ?? 5);
-        $limit = max(1, min(20, $limit));
-
-        $statement = $pdo->prepare(
-            'SELECT id, content_slug, name, message, created_at
-             FROM article_comments
-             WHERE content_slug = :content_slug
-               AND status = :status
-             ORDER BY created_at DESC, id DESC
-             LIMIT ' . $limit
-        );
-        $statement->execute([
-            'content_slug' => $contentSlug,
-            'status' => 'published',
-        ]);
-
-        $comments = array_map('public_article_comment_payload', $statement->fetchAll());
+        $limit = parse_bounded_int($_GET['limit'] ?? 5, 5, 1, 20);
+        $comments = fetch_published_article_comments($pdo, $contentSlug, $limit);
 
         json_response([
             'ok' => true,
             'comments' => $comments,
         ]);
     } catch (Throwable $exception) {
-        error_log($exception->getMessage());
+        log_backend_exception($exception, 'article_comments_list_failed');
         json_response([
             'ok' => false,
             'message' => safe_database_error_message(
@@ -56,14 +48,6 @@ if ($method === 'GET') {
     }
 }
 
-if ($method !== 'POST') {
-    header('Allow: GET, POST');
-    json_response([
-        'ok' => false,
-        'message' => 'Método não permitido.',
-    ], 405);
-}
-
 require_csrf();
 
 $data = request_json();
@@ -72,7 +56,8 @@ $pageSlug = clean_text($data['pageSlug'] ?? '', 120);
 $contentTitle = clean_text($data['contentTitle'] ?? '', 190);
 $name = clean_text($data['name'] ?? '', 48);
 $message = clean_text($data['message'] ?? '', 500);
-$clientIp = client_ip() ?? 'unknown';
+$clientIp = client_ip();
+$rateLimitKey = $clientIp ?? ('session:' . session_id());
 $errors = [];
 
 if (honeypot_triggered($data)) {
@@ -84,7 +69,7 @@ if (honeypot_triggered($data)) {
 
 apply_rate_limit(
     'article-comment-ip',
-    $clientIp,
+    $rateLimitKey,
     10,
     600,
     'Você enviou comentários demais em pouco tempo. Aguarde alguns instantes antes de tentar novamente.'
@@ -92,13 +77,13 @@ apply_rate_limit(
 
 if ($contentSlug === '') {
     $errors['contentSlug'] = 'Conteúdo não informado.';
-} elseif (!preg_match('/^[a-z0-9][a-z0-9._-]{0,119}$/i', $contentSlug)) {
+} elseif (!is_valid_slug($contentSlug)) {
     $errors['contentSlug'] = 'Identificador do conteúdo inválido.';
 }
 
 if ($pageSlug === '') {
     $errors['pageSlug'] = 'Página não informada.';
-} elseif (!preg_match('/^[a-z0-9][a-z0-9._-]{0,119}$/i', $pageSlug)) {
+} elseif (!is_valid_slug($pageSlug)) {
     $errors['pageSlug'] = 'Identificador da página inválido.';
 }
 
@@ -106,11 +91,11 @@ if ($contentTitle === '') {
     $errors['contentTitle'] = 'Título do conteúdo não informado.';
 }
 
-if ($name === '' || strlen($name) < 2) {
+if ($name === '' || text_length($name) < 2) {
     $errors['name'] = 'Informe seu nome.';
 }
 
-if ($message === '' || strlen($message) < 3) {
+if ($message === '' || text_length($message) < 3) {
     $errors['message'] = 'Escreva uma mensagem com pelo menos 3 caracteres.';
 }
 
@@ -126,81 +111,32 @@ try {
     $pdo = Database::connection();
     ensure_article_comments_table($pdo);
 
-    $recent = $pdo->prepare(
-        'SELECT COUNT(*) AS total
-         FROM article_comments
-         WHERE submitted_ip <=> :submitted_ip
-           AND content_slug = :content_slug
-           AND created_at >= :since'
-    );
-    $recent->execute([
-        'submitted_ip' => $clientIp,
-        'content_slug' => $contentSlug,
-        'since' => gmdate('Y-m-d H:i:s', time() - 120),
-    ]);
-    $recentTotal = (int) (($recent->fetch()['total'] ?? 0));
-
-    if ($recentTotal >= 3) {
+    if ($clientIp !== null && count_recent_article_comments($pdo, $clientIp, $contentSlug, 120) >= 3) {
         json_response([
             'ok' => false,
             'message' => 'Aguarde alguns instantes antes de publicar outro comentário neste conteúdo.',
         ], 429);
     }
 
-    $insert = $pdo->prepare(
-        'INSERT INTO article_comments (
-            content_slug,
-            page_slug,
-            content_title,
-            user_id,
-            name,
-            message,
-            status,
-            submitted_ip,
-            submitted_user_agent
-        ) VALUES (
-            :content_slug,
-            :page_slug,
-            :content_title,
-            :user_id,
-            :name,
-            :message,
-            :status,
-            :submitted_ip,
-            :submitted_user_agent
-        )'
+    $comment = create_article_comment(
+        $pdo,
+        $contentSlug,
+        $pageSlug,
+        $contentTitle,
+        isset($_SESSION['user']['id']) ? (int) $_SESSION['user']['id'] : null,
+        $name,
+        $message,
+        $clientIp,
+        client_user_agent()
     );
-    $insert->execute([
-        'content_slug' => $contentSlug,
-        'page_slug' => $pageSlug,
-        'content_title' => $contentTitle,
-        'user_id' => isset($_SESSION['user']['id']) ? (int) $_SESSION['user']['id'] : null,
-        'name' => $name,
-        'message' => $message,
-        'status' => 'published',
-        'submitted_ip' => $clientIp,
-        'submitted_user_agent' => client_user_agent(),
-    ]);
-
-    $statement = $pdo->prepare(
-        'SELECT id, content_slug, name, message, created_at
-         FROM article_comments
-         WHERE id = :id
-         LIMIT 1'
-    );
-    $statement->execute(['id' => (int) $pdo->lastInsertId()]);
-    $comment = $statement->fetch();
-    if (!$comment) {
-        throw new RuntimeException('Comentário salvo, mas não foi possível reler o registro.');
-    }
 
     json_response([
         'ok' => true,
         'message' => 'Comentário publicado neste conteúdo.',
-        'comment' => public_article_comment_payload($comment),
+        'comment' => $comment,
     ], 201);
 } catch (Throwable $exception) {
-    error_log($exception->getMessage());
+    log_backend_exception($exception, 'article_comment_create_failed');
     json_response([
         'ok' => false,
         'message' => safe_database_error_message(

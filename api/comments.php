@@ -6,33 +6,22 @@ require dirname(__DIR__) . '/app/bootstrap.php';
 require dirname(__DIR__) . '/app/Database.php';
 require dirname(__DIR__) . '/app/CommentStorage.php';
 
-$method = $_SERVER['REQUEST_METHOD'] ?? '';
+require_method(['GET', 'POST']);
 
-if ($method === 'GET') {
+if (request_method() === 'GET') {
     try {
         $pdo = Database::connection();
         ensure_community_comments_table($pdo);
 
-        $limit = (int) ($_GET['limit'] ?? 5);
-        $limit = max(1, min(20, $limit));
-
-        $statement = $pdo->prepare(
-            'SELECT id, name, rating, message, created_at
-             FROM community_comments
-             WHERE status = :status
-             ORDER BY created_at DESC, id DESC
-             LIMIT ' . $limit
-        );
-        $statement->execute(['status' => 'published']);
-
-        $comments = array_map('public_comment_payload', $statement->fetchAll());
+        $limit = parse_bounded_int($_GET['limit'] ?? 5, 5, 1, 20);
+        $comments = fetch_published_community_comments($pdo, $limit);
 
         json_response([
             'ok' => true,
             'comments' => $comments,
         ]);
     } catch (Throwable $exception) {
-        error_log($exception->getMessage());
+        log_backend_exception($exception, 'community_comments_list_failed');
         json_response([
             'ok' => false,
             'message' => safe_database_error_message(
@@ -43,21 +32,14 @@ if ($method === 'GET') {
     }
 }
 
-if ($method !== 'POST') {
-    header('Allow: GET, POST');
-    json_response([
-        'ok' => false,
-        'message' => 'Método não permitido.',
-    ], 405);
-}
-
 require_csrf();
 
 $data = request_json();
 $name = clean_text($data['name'] ?? '', 48);
-$rating = (int) ($data['rating'] ?? 0);
+$rating = parse_bounded_int($data['rating'] ?? 0, 0, 0, 10);
 $message = clean_text($data['message'] ?? '', 500);
-$clientIp = client_ip() ?? 'unknown';
+$clientIp = client_ip();
+$rateLimitKey = $clientIp ?? ('session:' . session_id());
 $errors = [];
 
 if (honeypot_triggered($data)) {
@@ -69,13 +51,13 @@ if (honeypot_triggered($data)) {
 
 apply_rate_limit(
     'community-comment-ip',
-    $clientIp,
+    $rateLimitKey,
     8,
     600,
     'Você enviou comentários demais em pouco tempo. Aguarde alguns instantes antes de tentar novamente.'
 );
 
-if ($name === '' || strlen($name) < 2) {
+if ($name === '' || text_length($name) < 2) {
     $errors['name'] = 'Informe seu nome.';
 }
 
@@ -83,7 +65,7 @@ if ($rating < 1 || $rating > 5) {
     $errors['rating'] = 'Escolha uma nota de 1 a 5 estrelas.';
 }
 
-if ($message === '' || strlen($message) < 3) {
+if ($message === '' || text_length($message) < 3) {
     $errors['message'] = 'Escreva uma mensagem com pelo menos 3 caracteres.';
 }
 
@@ -99,73 +81,30 @@ try {
     $pdo = Database::connection();
     ensure_community_comments_table($pdo);
 
-    $recent = $pdo->prepare(
-        'SELECT COUNT(*) AS total
-         FROM community_comments
-         WHERE submitted_ip <=> :submitted_ip
-           AND created_at >= :since'
-    );
-    $recent->execute([
-        'submitted_ip' => $clientIp,
-        'since' => gmdate('Y-m-d H:i:s', time() - 120),
-    ]);
-    $recentTotal = (int) (($recent->fetch()['total'] ?? 0));
-
-    if ($recentTotal >= 3) {
+    if ($clientIp !== null && count_recent_community_comments($pdo, $clientIp, 120) >= 3) {
         json_response([
             'ok' => false,
             'message' => 'Aguarde alguns instantes antes de publicar outro comentário.',
         ], 429);
     }
 
-    $insert = $pdo->prepare(
-        'INSERT INTO community_comments (
-            user_id,
-            name,
-            rating,
-            message,
-            status,
-            submitted_ip,
-            submitted_user_agent
-        ) VALUES (
-            :user_id,
-            :name,
-            :rating,
-            :message,
-            :status,
-            :submitted_ip,
-            :submitted_user_agent
-        )'
+    $comment = create_community_comment(
+        $pdo,
+        isset($_SESSION['user']['id']) ? (int) $_SESSION['user']['id'] : null,
+        $name,
+        $rating,
+        $message,
+        $clientIp,
+        client_user_agent()
     );
-    $insert->execute([
-        'user_id' => isset($_SESSION['user']['id']) ? (int) $_SESSION['user']['id'] : null,
-        'name' => $name,
-        'rating' => $rating,
-        'message' => $message,
-        'status' => 'published',
-        'submitted_ip' => $clientIp,
-        'submitted_user_agent' => client_user_agent(),
-    ]);
-
-    $statement = $pdo->prepare(
-        'SELECT id, name, rating, message, created_at
-         FROM community_comments
-         WHERE id = :id
-         LIMIT 1'
-    );
-    $statement->execute(['id' => (int) $pdo->lastInsertId()]);
-    $comment = $statement->fetch();
-    if (!$comment) {
-        throw new RuntimeException('Comentário salvo, mas não foi possível reler o registro.');
-    }
 
     json_response([
         'ok' => true,
         'message' => 'Comentário publicado com segurança.',
-        'comment' => public_comment_payload($comment),
+        'comment' => $comment,
     ], 201);
 } catch (Throwable $exception) {
-    error_log($exception->getMessage());
+    log_backend_exception($exception, 'community_comment_create_failed');
     json_response([
         'ok' => false,
         'message' => safe_database_error_message(

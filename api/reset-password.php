@@ -38,7 +38,7 @@ if (!preg_match('/^[a-f0-9]{64}$/', $token)) {
 }
 
 if (!password_is_strong($password)) {
-    $errors['password'] = 'Use no mínimo 8 caracteres, com maiúscula, minúscula e número.';
+    $errors['password'] = 'Use entre 8 e 128 caracteres, com maiúscula, minúscula e número.';
 }
 
 if ($password !== $passwordConfirmation) {
@@ -57,30 +57,10 @@ try {
     $pdo = Database::connection();
     ensure_password_resets_table($pdo);
 
-    $tokenHash = hash('sha256', $token);
-    $now = gmdate('Y-m-d H:i:s');
+    $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+    $reset = consume_password_reset_token($pdo, $token, $passwordHash);
 
-    $statement = $pdo->prepare(
-        'SELECT
-            password_resets.id AS reset_id,
-            password_resets.user_id,
-            password_resets.expires_at,
-            users.name,
-            users.email
-         FROM password_resets
-         INNER JOIN users ON users.id = password_resets.user_id
-         WHERE password_resets.token_hash = :token_hash
-           AND password_resets.used_at IS NULL
-           AND password_resets.expires_at >= :now
-         LIMIT 1'
-    );
-    $statement->execute([
-        'token_hash' => $tokenHash,
-        'now' => $now,
-    ]);
-    $reset = $statement->fetch();
-
-    if (!$reset) {
+    if ($reset === null) {
         json_response([
             'ok' => false,
             'message' => 'Este link de redefinição é inválido, expirou ou já foi usado.',
@@ -90,42 +70,14 @@ try {
         ], 410);
     }
 
-    $passwordHash = password_hash($password, PASSWORD_DEFAULT);
-
-    $pdo->beginTransaction();
-
-    $updateUser = $pdo->prepare(
-        'UPDATE users
-         SET password_hash = :password_hash,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = :user_id'
-    );
-    $updateUser->execute([
-        'password_hash' => $passwordHash,
-        'user_id' => (int) $reset['user_id'],
-    ]);
-
-    $markUsed = $pdo->prepare(
-        'UPDATE password_resets
-         SET used_at = :used_at
-         WHERE user_id = :user_id
-           AND used_at IS NULL'
-    );
-    $markUsed->execute([
-        'user_id' => (int) $reset['user_id'],
-        'used_at' => $now,
-    ]);
-
-    $pdo->commit();
-
-    if (isset($_SESSION['user']['id']) && (int) $_SESSION['user']['id'] === (int) $reset['user_id']) {
-        unset($_SESSION['user']);
-        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    $resetUserId = (int) $reset['user_id'];
+    if (isset($_SESSION['user']['id']) && (int) $_SESSION['user']['id'] === $resetUserId) {
+        clear_authenticated_session();
     }
 
     $emailContent = password_changed_email($reset);
     if (!send_html_mail((string) $reset['email'], $emailContent['subject'], $emailContent['html'], $emailContent['text'])) {
-        error_log('Falha ao enviar confirmação de alteração de senha para user_id=' . (int) $reset['user_id']);
+        log_backend_event('error', 'password_changed_mail_failed', ['user_id' => $resetUserId]);
     }
 
     json_response([
@@ -134,11 +86,7 @@ try {
         'csrfToken' => csrf_token(),
     ]);
 } catch (Throwable $exception) {
-    if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
-        $pdo->rollBack();
-    }
-
-    error_log($exception->getMessage());
+    log_backend_exception($exception, 'password_reset_submit_failed');
     json_response([
         'ok' => false,
         'message' => safe_database_error_message(

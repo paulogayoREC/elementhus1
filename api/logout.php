@@ -7,9 +7,7 @@ require dirname(__DIR__) . '/app/bootstrap.php';
 require_post();
 require_csrf();
 
-unset($_SESSION['user']);
-session_regenerate_id(true);
-$_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+clear_authenticated_session();
 
 json_response([
     'ok' => true,

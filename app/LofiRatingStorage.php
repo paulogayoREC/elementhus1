@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/SchemaManager.php';
+
 function lofi_video_ratings_table_sql(): string
 {
     return "CREATE TABLE IF NOT EXISTS lofi_video_ratings (
@@ -17,29 +19,21 @@ function lofi_video_ratings_table_sql(): string
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 }
 
+function lofi_video_ratings_probe_sql(): string
+{
+    return 'SELECT id, video_id, session_key, rating, created_at, updated_at
+            FROM lofi_video_ratings
+            WHERE 1 = 0';
+}
+
 function ensure_lofi_video_ratings_table(PDO $pdo): void
 {
-    try {
-        $pdo->query(
-            'SELECT id, video_id, session_key, rating, created_at, updated_at
-             FROM lofi_video_ratings
-             WHERE 1 = 0'
-        );
-        return;
-    } catch (PDOException $exception) {
-        $message = $exception->getMessage();
-        $tableIsMissing = (
-            $exception->getCode() === '42S02'
-            || strpos($message, '1146') !== false
-            || stripos($message, 'Base table or view not found') !== false
-        );
-
-        if (!$tableIsMissing) {
-            throw $exception;
-        }
-    }
-
-    $pdo->exec(lofi_video_ratings_table_sql());
+    SchemaManager::ensureTable(
+        $pdo,
+        'lofi_video_ratings',
+        lofi_video_ratings_probe_sql(),
+        lofi_video_ratings_table_sql()
+    );
 }
 
 function lofi_rating_session_key(): string
@@ -132,4 +126,29 @@ function lofi_video_rating_summary(PDO $pdo, string $videoId, ?string $sessionKe
         (int) ($row['rating_count'] ?? 0),
         $userRating
     );
+}
+
+function upsert_lofi_video_rating(PDO $pdo, string $videoId, string $sessionKey, int $rating): array
+{
+    $statement = $pdo->prepare(
+        'INSERT INTO lofi_video_ratings (
+            video_id,
+            session_key,
+            rating
+        ) VALUES (
+            :video_id,
+            :session_key,
+            :rating
+        )
+        ON DUPLICATE KEY UPDATE
+            rating = VALUES(rating),
+            updated_at = CURRENT_TIMESTAMP'
+    );
+    $statement->execute([
+        'video_id' => $videoId,
+        'session_key' => $sessionKey,
+        'rating' => $rating,
+    ]);
+
+    return lofi_video_rating_summary($pdo, $videoId, $sessionKey);
 }

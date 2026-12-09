@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/app/bootstrap.php';
 require dirname(__DIR__) . '/app/Database.php';
+require dirname(__DIR__) . '/app/UserStorage.php';
 require dirname(__DIR__) . '/app/Mailer.php';
 require dirname(__DIR__) . '/app/PasswordResetStorage.php';
 
@@ -14,11 +15,12 @@ $data = request_json();
 $email = normalize_email($data['email'] ?? '');
 $requestStartedAt = microtime(true);
 $clientIp = client_ip() ?? 'unknown';
+$genericMessage = 'Se este e-mail estiver cadastrado, enviaremos um link seguro para redefinir sua senha.';
 
 if (honeypot_triggered($data)) {
     json_response([
         'ok' => true,
-        'message' => 'Se este e-mail estiver cadastrado, enviaremos um link seguro para redefinir sua senha.',
+        'message' => $genericMessage,
     ]);
 }
 
@@ -40,7 +42,7 @@ if ($email !== '') {
     );
 }
 
-if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+if (!is_valid_email($email)) {
     json_response([
         'ok' => false,
         'message' => 'Informe um e-mail válido para receber as instruções.',
@@ -50,81 +52,31 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     ], 422);
 }
 
-$genericMessage = 'Se este e-mail estiver cadastrado, enviaremos um link seguro para redefinir sua senha.';
 $expiresMinutes = 30;
 
 try {
     $pdo = Database::connection();
-    $statement = $pdo->prepare('SELECT id, name, email FROM users WHERE email = :email LIMIT 1');
-    $statement->execute(['email' => $email]);
-    $user = $statement->fetch();
+    $user = find_user_by_email($pdo, $email);
 
-    if ($user) {
+    if ($user !== null) {
         ensure_password_resets_table($pdo);
+        $userId = (int) $user['id'];
 
-        $cooldown = $pdo->prepare(
-            'SELECT id FROM password_resets
-             WHERE user_id = :user_id
-               AND created_at >= :cooldown_since
-             ORDER BY id DESC
-             LIMIT 1'
-        );
-        $cooldown->execute([
-            'user_id' => (int) $user['id'],
-            'cooldown_since' => gmdate('Y-m-d H:i:s', time() - 120),
-        ]);
-
-        if (!$cooldown->fetch()) {
-            $token = bin2hex(random_bytes(32));
-            $tokenHash = hash('sha256', $token);
-            $expiresAt = gmdate('Y-m-d H:i:s', time() + ($expiresMinutes * 60));
-
-            $pdo->beginTransaction();
-
-            $invalidate = $pdo->prepare(
-                'UPDATE password_resets
-                 SET used_at = :used_at
-                 WHERE user_id = :user_id
-                   AND used_at IS NULL'
+        if (!password_reset_has_recent_request($pdo, $userId, 120)) {
+            $token = create_password_reset_token(
+                $pdo,
+                $userId,
+                (string) $user['email'],
+                $expiresMinutes,
+                client_ip(),
+                client_user_agent()
             );
-            $invalidate->execute([
-                'user_id' => (int) $user['id'],
-                'used_at' => gmdate('Y-m-d H:i:s'),
-            ]);
-
-            $insert = $pdo->prepare(
-                'INSERT INTO password_resets (
-                    user_id,
-                    email,
-                    token_hash,
-                    requested_ip,
-                    requested_user_agent,
-                    expires_at
-                ) VALUES (
-                    :user_id,
-                    :email,
-                    :token_hash,
-                    :requested_ip,
-                    :requested_user_agent,
-                    :expires_at
-                )'
-            );
-            $insert->execute([
-                'user_id' => (int) $user['id'],
-                'email' => (string) $user['email'],
-                'token_hash' => $tokenHash,
-                'requested_ip' => client_ip(),
-                'requested_user_agent' => client_user_agent(),
-                'expires_at' => $expiresAt,
-            ]);
-
-            $pdo->commit();
 
             $resetUrl = build_site_url('/resetar-senha?token=' . rawurlencode($token));
             $emailContent = password_reset_email($user, $resetUrl, $expiresMinutes);
 
             if (!send_html_mail((string) $user['email'], $emailContent['subject'], $emailContent['html'], $emailContent['text'])) {
-                error_log('Falha ao enviar e-mail de redefinição de senha para user_id=' . (int) $user['id']);
+                log_backend_event('error', 'password_reset_mail_failed', ['user_id' => $userId]);
             }
         }
     }
@@ -139,11 +91,7 @@ try {
         'message' => $genericMessage,
     ]);
 } catch (Throwable $exception) {
-    if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
-        $pdo->rollBack();
-    }
-
-    error_log($exception->getMessage());
+    log_backend_exception($exception, 'password_reset_request_failed');
     json_response([
         'ok' => false,
         'message' => safe_database_error_message(

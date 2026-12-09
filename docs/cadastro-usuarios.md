@@ -10,12 +10,23 @@
 - `api/comments.php`: lista e publica comentários/avaliações no MySQL.
 - `api/article-comments.php`: lista e publica comentários vinculados a cada notícia.
 - `api/logout.php`: encerra a sessão.
-- `app/bootstrap.php`: sessão, respostas JSON, CSRF e validações comuns.
-- `app/Database.php`: conexão PDO com MySQL.
-- `app/Mailer.php`: envio de e-mails HTML/texto para recuperação de senha e confirmação de alteração.
-- `app/PasswordResetStorage.php`: criação defensiva da tabela `password_resets` quando o fluxo de reset roda.
-- `app/CommentStorage.php`: criação defensiva e payload público da tabela `community_comments`.
-- `app/ArticleCommentStorage.php`: criação defensiva e payload público da tabela `article_comments`.
+- `api/lofi-ratings.php`: lista e registra avaliações dos vídeos Lo-Fi em `lofi_video_ratings`.
+- `api/db-check.php`: verificação segura de conectividade com o banco e presença das tabelas (sem expor credenciais, caminhos ou stack traces).
+- `app/bootstrap.php`: ponto de composição do backend (carrega módulos, registra handlers globais de erro, cabeçalhos de segurança, sessão e limite de corpo).
+- `app/Config.php`: carregamento em cache de `config/legal.php`, helpers de variáveis de ambiente, URLs canônicas e lista permitida de vídeos Lo-Fi.
+- `app/Logger.php`: logs operacionais estruturados em JSON com `request_id` (sem dados sensíveis).
+- `app/Http.php`: respostas JSON seguras, validação de métodos HTTP, limite de payload em stream (`php://input`), detecção de IP resistente a spoofing (proxy confiável) e handlers globais de erro.
+- `app/Validation.php`: sanitização UTF-8 sem caracteres de controle, contagem real de caracteres UTF-8, validação de e-mail (até 190 chars), força/limite de senha e slugs.
+- `app/Security.php`: sessão segura com timeout de inatividade, origem obrigatória, CSRF, honeypot e verificação de senha em tempo constante.
+- `app/RateLimiter.php`: rate limit com `flock()`, diretório isolado por projeto, headers `X-RateLimit-*`/`Retry-After` e limpeza probabilística de arquivos expirados.
+- `app/SchemaManager.php`: verificação e criação defensiva centralizada de tabelas com cache por requisição.
+- `app/Database.php`: conexão PDO com MySQL (timeout de 5s e sessão sincronizada em UTC `time_zone = '+00:00'`).
+- `app/UserStorage.php`: consultas e persistência da tabela `users`.
+- `app/Mailer.php`: envio de e-mails HTML/texto (RFC 5322, base64, cabeçalhos MIME seguros) para recuperação de senha e confirmação de alteração.
+- `app/PasswordResetStorage.php`: criação defensiva, emissão e consumo atômico (transacional com `FOR UPDATE`) de tokens em `password_resets`.
+- `app/CommentStorage.php`: criação defensiva e repositório da tabela `community_comments`.
+- `app/ArticleCommentStorage.php`: criação defensiva e repositório da tabela `article_comments`.
+- `app/LofiRatingStorage.php`: criação defensiva e repositório da tabela `lofi_video_ratings`.
 - `config/database.php`: lê credenciais por variável de ambiente ou arquivo privado.
 - `config/database.private.example.php`: modelo de configuração privada.
 - `config/legal.php`: versões dos Termos, Política e dados de contato para o fluxo de aceite.
@@ -310,8 +321,10 @@ https://encontreaquitech.com/api/db-check.php
 Se estiver tudo certo, a resposta será parecida com:
 
 ```json
-{"ok":true,"stage":"ready","message":"Banco conectado e tabelas users/password_resets/community_comments/article_comments disponíveis."}
+{"ok":true,"stage":"ready","message":"Banco conectado e tabelas users/password_resets/community_comments/article_comments/lofi_video_ratings disponíveis."}
 ```
+
+O endpoint `/api/db-check.php` é protegido por rate limit, somente leitura por padrão e nunca expõe credenciais, caminhos de servidor ou detalhes de exceção. Para diagnóstico administrativo autenticado (retornando apenas flags booleanas por tabela e `requestId`, ou `?ensure=1` para criar tabelas auxiliares), defina `EAT_HEALTHCHECK_TOKEN` (mínimo 16 caracteres) no ambiente e envie o cabeçalho `X-Health-Token`.
 
 Se a resposta citar `users_table`, a conexão funcionou, mas falta criar a tabela `users` no phpMyAdmin usando `database/schema.sql`.
 
