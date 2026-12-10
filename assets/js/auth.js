@@ -206,10 +206,13 @@ const createAuthModal = () => {
       </div>
 
       <div class="auth-connected" data-auth-connected hidden>
-        <span class="auth-connected-badge">Conectado</span>
+        <span class="auth-connected-badge" data-auth-badge>Conectado</span>
         <strong data-auth-user-name>Visitante</strong>
         <p>Seu acesso está ativo neste navegador.</p>
-        <button class="button button-secondary" type="button" data-auth-logout>Sair da conta</button>
+        <div class="auth-connected-actions">
+          <a class="button button-primary auth-admin-cta" href="/admin" data-auth-admin-cta hidden>Abrir Painel Admin</a>
+          <button class="button button-secondary" type="button" data-auth-logout>Sair da conta</button>
+        </div>
       </div>
 
       <div class="auth-access" data-auth-access>
@@ -388,7 +391,9 @@ const initAuth = () => {
   const panels = modal.querySelectorAll("[data-auth-panel]");
   const accessArea = modal.querySelector("[data-auth-access]");
   const connectedArea = modal.querySelector("[data-auth-connected]");
+  const connectedBadge = modal.querySelector("[data-auth-badge]");
   const connectedName = modal.querySelector("[data-auth-user-name]");
+  const adminCta = modal.querySelector("[data-auth-admin-cta]");
   const loginForm = modal.querySelector("[data-auth-login]");
   const forgotForm = modal.querySelector("[data-auth-forgot]");
   const loginHelp = modal.querySelector("[data-auth-login-help]");
@@ -489,15 +494,60 @@ const initAuth = () => {
     if (loginHelp) loginHelp.hidden = true;
   };
 
+  const syncAdminNavLinks = () => {
+    const isAdmin = Boolean(authState.user && authState.user.isAdmin);
+    const navGroups = document.querySelectorAll(".nav-links");
+
+    navGroups.forEach((group) => {
+      const existing = group.querySelector("[data-auth-admin-link]");
+      if (isAdmin) {
+        if (!existing) {
+          const link = document.createElement("a");
+          link.className = "nav-admin-link";
+          link.href = "/admin";
+          link.dataset.authAdminLink = "";
+          link.textContent = "Admin";
+          if (window.location.pathname.replace(/\/+$/, "") === "/admin") {
+            link.setAttribute("aria-current", "page");
+          }
+          const authButton = group.querySelector("[data-auth-open]");
+          if (authButton) {
+            group.insertBefore(link, authButton);
+          } else {
+            group.appendChild(link);
+          }
+        }
+      } else if (existing) {
+        existing.remove();
+      }
+    });
+  };
+
   const renderAuthState = () => {
     updateTriggers();
+    syncAdminNavLinks();
     const isLoggedIn = Boolean(authState.user);
+    const isAdmin = Boolean(authState.user && authState.user.isAdmin);
     accessArea.hidden = isLoggedIn;
     connectedArea.hidden = !isLoggedIn;
+
+    if (connectedBadge) {
+      connectedBadge.textContent = isAdmin ? "Administrador" : "Conectado";
+    }
+    if (adminCta) {
+      adminCta.hidden = !isAdmin;
+    }
 
     if (authState.user) {
       connectedName.textContent = `${authState.user.name} · ${authState.user.email}`;
     }
+
+    window.dispatchEvent(new CustomEvent("eat:auth-changed", {
+      detail: {
+        user: authState.user,
+        csrfToken: authState.csrfToken
+      }
+    }));
   };
 
   const openModal = (panelName = "login") => {

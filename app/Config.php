@@ -73,3 +73,34 @@ function lofi_allowed_video_ids(): array
         'xDih5SwFs_c',
     ];
 }
+
+function primary_admin_emails(): array
+{
+    $emails = ['paulogayo@proton.me'];
+    $extra = env_value('EAT_ADMIN_EMAILS');
+    if ($extra !== '') {
+        foreach (explode(',', $extra) as $candidate) {
+            $normalized = strtolower(trim($candidate));
+            if ($normalized !== '' && filter_var($normalized, FILTER_VALIDATE_EMAIL) !== false) {
+                $emails[] = $normalized;
+            }
+        }
+    }
+
+    return array_values(array_unique($emails));
+}
+
+function is_primary_admin_email(string $email): bool
+{
+    return in_array(strtolower(trim($email)), primary_admin_emails(), true);
+}
+
+function maintenance_flag_path(): string
+{
+    return dirname(__DIR__) . DIRECTORY_SEPARATOR . 'maintenance.flag';
+}
+
+function is_maintenance_mode_enabled(): bool
+{
+    return is_file(maintenance_flag_path());
+}

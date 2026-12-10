@@ -1147,3 +1147,42 @@ getArticleCommentSlugs().forEach((contentSlug) => {
 loadFeedbackWhenVisible();
 scheduleArticleCommentLoads();
 setupLofiRatings();
+
+const trackFirstPartyPageview = () => {
+  if (!window.location || !/^https?:$/.test(window.location.protocol)) return;
+  const path = window.location.pathname || "/";
+  if (/^\/admin(?:\.html)?(?:\/|$)/i.test(path)) return;
+
+  const payload = JSON.stringify({
+    path,
+    title: String(document.title || "").slice(0, 190),
+    referrer: String(document.referrer || "").slice(0, 300)
+  });
+
+  const endpoint = `${feedbackApiBase}analytics-track.php`;
+  const send = () => {
+    try {
+      if (navigator.sendBeacon) {
+        const blob = new Blob([payload], { type: "application/json" });
+        if (navigator.sendBeacon(endpoint, blob)) return;
+      }
+      fetch(endpoint, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+        keepalive: true
+      }).catch(() => {});
+    } catch {
+      // Telemetria silenciosa: nunca interrompe a navegação.
+    }
+  };
+
+  if ("requestIdleCallback" in window) {
+    window.requestIdleCallback(send, { timeout: 2500 });
+  } else {
+    window.setTimeout(send, 800);
+  }
+};
+
+trackFirstPartyPageview();

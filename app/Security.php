@@ -154,13 +154,77 @@ function honeypot_triggered(array $data, string $fieldName = 'website'): bool
     return clean_text($data[$fieldName] ?? '', 120) !== '';
 }
 
+function resolve_user_role(array $user): string
+{
+    $email = normalize_email($user['email'] ?? '');
+    if ($email !== '' && is_primary_admin_email($email)) {
+        return 'admin';
+    }
+
+    $role = strtolower(trim((string) ($user['role'] ?? 'user')));
+    return $role === 'admin' ? 'admin' : 'user';
+}
+
 function session_user_payload(array $user): array
 {
+    $email = (string) ($user['email'] ?? '');
+    $role = resolve_user_role($user);
+    $isPrimaryAdmin = $email !== '' && is_primary_admin_email($email);
+
     return [
         'id' => (int) $user['id'],
         'name' => (string) $user['name'],
-        'email' => (string) $user['email'],
+        'email' => $email,
+        'role' => $role,
+        'isAdmin' => $role === 'admin',
+        'isPrimaryAdmin' => $isPrimaryAdmin,
     ];
+}
+
+function require_admin_user(PDO $pdo): array
+{
+    $sessionUser = $_SESSION['user'] ?? null;
+    if (!is_array($sessionUser) || empty($sessionUser['id'])) {
+        json_response([
+            'ok' => false,
+            'message' => 'Autenticação administrativa necessária.',
+        ], 401);
+    }
+
+    require_once __DIR__ . '/UserStorage.php';
+    ensure_user_admin_columns($pdo);
+
+    $user = find_user_by_id($pdo, (int) $sessionUser['id']);
+    if ($user === null) {
+        clear_authenticated_session();
+        json_response([
+            'ok' => false,
+            'message' => 'Sessão inválida. Entre novamente.',
+        ], 401);
+    }
+
+    $status = strtolower(trim((string) ($user['status'] ?? 'active')));
+    $role = resolve_user_role($user);
+
+    if ($status !== 'active') {
+        clear_authenticated_session();
+        json_response([
+            'ok' => false,
+            'message' => 'Esta conta está suspensa.',
+        ], 403);
+    }
+
+    if ($role !== 'admin') {
+        $_SESSION['user'] = session_user_payload($user);
+        log_backend_event('warning', 'admin_access_denied', ['user_id' => (int) $user['id']]);
+        json_response([
+            'ok' => false,
+            'message' => 'Acesso restrito a administradores do site.',
+        ], 403);
+    }
+
+    $_SESSION['user'] = session_user_payload($user);
+    return $_SESSION['user'];
 }
 
 function regenerate_authenticated_session(array $user): array

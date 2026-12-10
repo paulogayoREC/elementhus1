@@ -65,9 +65,18 @@ try {
         ], 401);
     }
 
+    if (strtolower((string) ($user['status'] ?? 'active')) !== 'active' && !is_primary_admin_email((string) $user['email'])) {
+        json_response([
+            'ok' => false,
+            'message' => 'Esta conta está temporariamente suspensa. Entre em contato com o suporte.',
+        ], 403);
+    }
+
     if (password_needs_rehash((string) $user['password_hash'], PASSWORD_DEFAULT)) {
         update_user_password_hash($pdo, (int) $user['id'], password_hash($password, PASSWORD_DEFAULT));
     }
+
+    touch_user_last_login($pdo, (int) $user['id']);
 
     $sessionUser = regenerate_authenticated_session($user);
     clear_rate_limit('login-credential', $email . '|' . $clientIp);

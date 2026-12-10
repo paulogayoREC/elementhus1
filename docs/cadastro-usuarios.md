@@ -11,6 +11,13 @@
 - `api/article-comments.php`: lista e publica comentários vinculados a cada notícia.
 - `api/logout.php`: encerra a sessão.
 - `api/lofi-ratings.php`: lista e registra avaliações dos vídeos Lo-Fi em `lofi_video_ratings`.
+- `api/analytics-track.php`: registra visualizações de página anônimas em `site_pageviews` (hash diário sem IP bruto).
+- `api/admin-analytics.php`: entrega métricas e séries temporais do Painel Admin (acesso exclusivo para administradores, com `paulogayo@proton.me` como Administrador Principal).
+- `api/admin-users.php`: listagem, busca, filtros, alteração de perfil/status e exclusão de usuários no Painel Admin (protegendo a conta principal e a própria sessão).
+- `api/admin-settings.php`: exibe metadados/saúde do banco e alterna o modo de manutenção (`maintenance.flag`).
+- `admin.html`, `assets/css/admin.css` e `assets/js/admin.js`: Painel Executivo Admin em `/admin` com gráficos HiDPI interativos, gestão de usuários e configurações.
+- `app/AnalyticsStorage.php`: criação defensiva e agregações de analytics em `site_pageviews`.
+- `database/migrations/20261209_add_admin_role_and_analytics.sql`: adiciona `role`, `status` e `last_login_at` em `users`, promove `paulogayo@proton.me` para `admin` e cria `site_pageviews`.
 - `api/db-check.php`: verificação segura de conectividade com o banco e presença das tabelas (sem expor credenciais, caminhos ou stack traces).
 - `app/bootstrap.php`: ponto de composição do backend (carrega módulos, registra handlers globais de erro, cabeçalhos de segurança, sessão e limite de corpo).
 - `app/Config.php`: carregamento em cache de `config/legal.php`, helpers de variáveis de ambiente, URLs canônicas e lista permitida de vídeos Lo-Fi.

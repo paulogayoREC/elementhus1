@@ -10112,6 +10112,34 @@ h4 {
   box-shadow: var(--glass-specular), 0 4px 16px rgba(37, 125, 167, 0.14);
 }
 
+.nav-links .nav-admin-link {
+  border-color: rgba(194, 159, 115, 0.48);
+  color: var(--cream);
+  background: linear-gradient(135deg, rgba(194, 159, 115, 0.2), rgba(37, 125, 167, 0.16));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: var(--glass-specular), 0 4px 18px rgba(194, 159, 115, 0.18);
+}
+
+.nav-links .nav-admin-link:hover,
+.nav-links .nav-admin-link:focus-visible,
+.nav-links .nav-admin-link[aria-current="page"] {
+  border-color: rgba(194, 159, 115, 0.85);
+  color: var(--ink);
+  background: var(--bronze);
+  box-shadow: 0 6px 22px rgba(194, 159, 115, 0.34);
+}
+
+.auth-connected-actions {
+  display: grid;
+  gap: 0.55rem;
+  width: 100%;
+}
+
+.auth-admin-cta[hidden] {
+  display: none !important;
+}
+
 .nav-socials {
   gap: 0.38rem;
 }

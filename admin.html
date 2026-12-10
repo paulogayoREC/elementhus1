@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Painel administrativo de analytics, gestão de usuários e configurações do Encontre Aqui Tech.">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="theme-color" content="#100d0b">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+    <title>Admin | Encontre Aqui Tech</title>
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+    <link rel="shortcut icon" href="/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/styles.css?v=20261209-admin">
+    <link rel="stylesheet" href="assets/css/admin.css?v=20261209-admin">
+    <script src="assets/js/auth.js?v=20261209-admin" defer></script>
+    <script src="assets/js/admin.js?v=20261209-admin" defer></script>
+  </head>
+  <body class="admin-page">
+    <a class="skip-link" href="#admin-conteudo">Ir para o painel administrativo</a>
+
+    <header class="site-header is-scrolled" data-header>
+      <nav class="nav-shell" aria-label="Navegação administrativa">
+        <a class="brand-mark" href="/" aria-label="Encontre Aqui Tech - voltar ao início">
+          <span class="brand-avatar" aria-hidden="true">
+            <img src="assets/img/astronauta-eat.jpeg" alt="">
+          </span>
+          <span class="brand-name">Encontre Aqui Tech</span>
+        </a>
+
+        <div class="nav-links admin-header-links">
+          <a href="/">Voltar ao site</a>
+          <a href="/noticias">Notícias Tech</a>
+          <button class="nav-auth-button" type="button" data-auth-open>Login</button>
+        </div>
+      </nav>
+    </header>
+
+    <main id="admin-conteudo" class="admin-main">
+      <div class="section-inner admin-container">
+        <!-- Gate de acesso restrito -->
+        <section class="admin-gate-card" data-admin-gate aria-live="polite">
+          <p class="eyebrow">Acesso Restrito · Administração</p>
+          <h1 data-admin-gate-title>Verificando credenciais administrativas...</h1>
+          <p class="admin-gate-copy" data-admin-gate-message>
+            Esta área é exclusiva para administradores autorizados do Encontre Aqui Tech.
+          </p>
+          <div class="admin-gate-actions" data-admin-gate-actions hidden>
+            <button class="button button-primary" type="button" data-auth-open>Entrar como Administrador</button>
+            <a class="button button-secondary" href="/">Voltar à página inicial</a>
+          </div>
+        </section>
+
+        <!-- Aplicação Admin -->
+        <div class="admin-app" data-admin-app hidden>
+          <header class="admin-topbar">
+            <div class="admin-topbar-title">
+              <div class="admin-identity-row">
+                <span class="admin-live-dot" aria-hidden="true"></span>
+                <span class="eyebrow">Central Executiva · Encontre Aqui Tech</span>
+              </div>
+              <h1>Painel Administrativo</h1>
+              <p class="admin-subtitle" data-admin-welcome>Carregando sessão administrativa...</p>
+            </div>
+
+            <div class="admin-topbar-controls">
+              <div class="admin-period-switch" role="group" aria-label="Período do analytics" data-admin-periods>
+                <button type="button" class="admin-pill" data-period="7">7 dias</button>
+                <button type="button" class="admin-pill is-active" data-period="30" aria-pressed="true">30 dias</button>
+                <button type="button" class="admin-pill" data-period="90">90 dias</button>
+              </div>
+
+              <button type="button" class="button button-secondary admin-icon-btn" data-admin-refresh>
+                Atualizar
+              </button>
+            </div>
+          </header>
+
+          <!-- Abas principais -->
+          <nav class="admin-tabs" role="tablist" aria-label="Seções do painel administrativo">
+            <button type="button" class="admin-tab is-active" role="tab" aria-selected="true" data-admin-tab="analytics">
+              Analytics &amp; Gráficos
+            </button>
+            <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="users">
+              Usuários Cadastrados
+              <span class="admin-tab-badge" data-admin-users-badge>0</span>
+            </button>
+            <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="settings">
+              Configurações do Site
+            </button>
+          </nav>
+
+          <!-- ABA 1: ANALYTICS -->
+          <section class="admin-panel" role="tabpanel" data-admin-panel="analytics">
+            <div class="admin-kpi-grid">
+              <article class="admin-kpi-card">
+                <div class="admin-kpi-head">
+                  <span>Visualizações de Página</span>
+                  <span class="admin-delta" data-kpi-delta="pageviews">0%</span>
+                </div>
+                <strong class="admin-kpi-value" data-kpi-value="pageviews">0</strong>
+                <small data-kpi-sub="pageviews">No período selecionado</small>
+              </article>
+
+              <article class="admin-kpi-card">
+                <div class="admin-kpi-head">
+                  <span>Visitantes Únicos</span>
+                  <span class="admin-delta" data-kpi-delta="visitors">0%</span>
+                </div>
+                <strong class="admin-kpi-value" data-kpi-value="visitors">0</strong>
+                <small data-kpi-sub="visitors">Hashes anônimos diários (LGPD)</small>
+              </article>
+
+              <article class="admin-kpi-card">
+                <div class="admin-kpi-head">
+                  <span>Usuários Cadastrados</span>
+                  <span class="admin-delta" data-kpi-delta="users">0%</span>
+                </div>
+                <strong class="admin-kpi-value" data-kpi-value="users">0</strong>
+                <small data-kpi-sub="users">Novos no período: 0</small>
+              </article>
+
+              <article class="admin-kpi-card">
+                <div class="admin-kpi-head">
+                  <span>Engajamento &amp; Nota Média</span>
+                  <span class="admin-delta" data-kpi-delta="engagement">0%</span>
+                </div>
+                <strong class="admin-kpi-value" data-kpi-value="engagement">0</strong>
+                <small data-kpi-sub="engagement">Média da comunidade: 0.0 ★</small>
+              </article>
+            </div>
+
+            <!-- Gráficos principais -->
+            <div class="admin-charts-main-grid">
+              <article class="admin-card admin-chart-card admin-chart-wide">
+                <div class="admin-card-head">
+                  <div>
+                    <p class="admin-card-kicker">Audiência &amp; Tráfego</p>
+                    <h2>Visualizações vs. Visitantes Únicos</h2>
+                  </div>
+                  <div class="admin-chart-legend">
+                    <span><i class="legend-dot legend-blue"></i> Visualizações</span>
+                    <span><i class="legend-dot legend-bronze"></i> Visitantes únicos</span>
+                  </div>
+                </div>
+                <div class="admin-canvas-wrap" data-chart-wrap="traffic">
+                  <canvas id="chart-traffic" aria-label="Gráfico de visualizações e visitantes únicos"></canvas>
+                  <div class="admin-chart-tooltip" data-chart-tooltip="traffic" hidden></div>
+                </div>
+              </article>
+
+              <article class="admin-card admin-chart-card">
+                <div class="admin-card-head">
+                  <div>
+                    <p class="admin-card-kicker">Base de Contas</p>
+                    <h2>Crescimento de Usuários</h2>
+                  </div>
+                  <div class="admin-chart-legend">
+                    <span><i class="legend-dot legend-cream"></i> Acumulado</span>
+                    <span><i class="legend-dot legend-bronze"></i> Novos/dia</span>
+                  </div>
+                </div>
+                <div class="admin-canvas-wrap" data-chart-wrap="users">
+                  <canvas id="chart-users" aria-label="Gráfico de crescimento de usuários cadastrados"></canvas>
+                  <div class="admin-chart-tooltip" data-chart-tooltip="users" hidden></div>
+                </div>
+              </article>
+
+              <article class="admin-card admin-chart-card">
+                <div class="admin-card-head">
+                  <div>
+                    <p class="admin-card-kicker">Perfil Técnico</p>
+                    <h2>Dispositivos de Acesso</h2>
+                  </div>
+                </div>
+                <div class="admin-donut-layout">
+                  <div class="admin-donut-wrap" data-chart-wrap="devices">
+                    <canvas id="chart-devices" aria-label="Gráfico de distribuição por dispositivo"></canvas>
+                    <div class="admin-donut-center" data-donut-center>
+                      <strong>0</strong>
+                      <span>acessos</span>
+                    </div>
+                  </div>
+                  <ul class="admin-donut-legend" data-devices-legend></ul>
+                </div>
+              </article>
+            </div>
+
+            <!-- Distribuições e Rankings -->
+            <div class="admin-rankings-grid">
+              <article class="admin-card">
+                <div class="admin-card-head">
+                  <div>
+                    <p class="admin-card-kicker">Navegação</p>
+                    <h2>Páginas Mais Acessadas</h2>
+                  </div>
+                </div>
+                <div class="admin-bar-list" data-top-pages></div>
+              </article>
+
+              <article class="admin-card">
+                <div class="admin-card-head">
+                  <div>
+                    <p class="admin-card-kicker">Aquisição</p>
+                    <h2>Origens de Tráfego</h2>
+                  </div>
+                </div>
+                <div class="admin-bar-list" data-traffic-sources></div>
+              </article>
+
+              <article class="admin-card">
+                <div class="admin-card-head">
+                  <div>
+                    <p class="admin-card-kicker">Satisfação</p>
+                    <h2>Distribuição de Avaliações</h2>
+                  </div>
+                  <span class="admin-meta-pill" data-lofi-summary>Lo-Fi: 0 votos</span>
+                </div>
+                <div class="admin-bar-list" data-rating-distribution></div>
+              </article>
+            </div>
+          </section>
+
+          <!-- ABA 2: GERENCIAMENTO DE USUÁRIOS -->
+          <section class="admin-panel" role="tabpanel" data-admin-panel="users" hidden>
+            <div class="admin-users-summary">
+              <div class="admin-mini-stat">
+                <span>Total de contas</span>
+                <strong data-users-stat="total">0</strong>
+              </div>
+              <div class="admin-mini-stat">
+                <span>Administradores</span>
+                <strong data-users-stat="admins">0</strong>
+              </div>
+              <div class="admin-mini-stat">
+                <span>Contas ativas</span>
+                <strong data-users-stat="active">0</strong>
+              </div>
+              <div class="admin-mini-stat">
+                <span>Suspensas</span>
+                <strong data-users-stat="suspended">0</strong>
+              </div>
+            </div>
+
+            <article class="admin-card">
+              <div class="admin-users-toolbar">
+                <div class="admin-search-wrap">
+                  <label class="sr-only" for="admin-user-search">Buscar usuário por nome ou e-mail</label>
+                  <input id="admin-user-search" type="search" placeholder="Buscar por nome ou e-mail..." data-users-search>
+                </div>
+
+                <div class="admin-filter-group">
+                  <select aria-label="Filtrar por perfil" data-users-role-filter>
+                    <option value="all">Todos os perfis</option>
+                    <option value="admin">Administradores</option>
+                    <option value="user">Usuários</option>
+                  </select>
+
+                  <select aria-label="Filtrar por status" data-users-status-filter>
+                    <option value="all">Todos os status</option>
+                    <option value="active">Ativos</option>
+                    <option value="suspended">Suspensos</option>
+                  </select>
+
+                  <button type="button" class="button button-secondary admin-export-btn" data-users-export>
+                    Exportar CSV
+                  </button>
+                </div>
+              </div>
+
+              <div class="admin-table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Usuário</th>
+                      <th>Perfil</th>
+                      <th>Status</th>
+                      <th>Interações</th>
+                      <th>Termos</th>
+                      <th>Cadastro / Último acesso</th>
+                      <th class="admin-col-actions">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody data-users-tbody>
+                    <tr>
+                      <td colspan="7" class="admin-empty-cell">Carregando usuários cadastrados...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="admin-pagination" data-users-pagination>
+                <span class="admin-pagination-info" data-users-page-info>Página 1 de 1</span>
+                <div class="admin-pagination-controls">
+                  <button type="button" class="button button-secondary" data-users-prev disabled>Anterior</button>
+                  <button type="button" class="button button-secondary" data-users-next disabled>Próxima</button>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- ABA 3: CONFIGURAÇÕES DO SITE -->
+          <section class="admin-panel" role="tabpanel" data-admin-panel="settings" hidden>
+            <div class="admin-settings-grid">
+              <article class="admin-card">
+                <div class="admin-card-head">
+                  <div>
+                    <p class="admin-card-kicker">Operação Crítica</p>
+                    <h2>Modo de Manutenção</h2>
+                  </div>
+                  <span class="admin-status-pill" data-maintenance-badge>Online</span>
+                </div>
+                <p class="admin-settings-copy">
+                  Quando ativado, o site cria <code>maintenance.flag</code> na raiz e exibe <code>manutencao.html</code> (HTTP 503) para visitantes nas rotas públicas, mantendo os assets e endpoints administrativos disponíveis.
+                </p>
+                <div class="admin-settings-actions">
+                  <button type="button" class="button button-primary" data-maintenance-toggle>
+                    Ativar modo de manutenção
+                  </button>
+                </div>
+              </article>
+
+              <article class="admin-card">
+                <div class="admin-card-head">
+                  <div>
+                    <p class="admin-card-kicker">Infraestrutura</p>
+                    <h2>Saúde das Tabelas MySQL</h2>
+                  </div>
+                  <span class="admin-meta-pill" data-settings-php>PHP</span>
+                </div>
+                <div class="admin-health-grid" data-settings-tables></div>
+              </article>
+
+              <article class="admin-card admin-settings-wide">
+                <div class="admin-card-head">
+                  <div>
+                    <p class="admin-card-kicker">Governança &amp; Legal</p>
+                    <h2>Metadados do Site e Administradores Principais</h2>
+                  </div>
+                </div>
+                <dl class="admin-meta-list" data-settings-meta></dl>
+              </article>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- Modal de confirmação glassmorphism -->
+    <div class="admin-confirm-shell" data-admin-confirm hidden>
+      <div class="admin-confirm-backdrop" data-confirm-cancel></div>
+      <div class="admin-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="admin-confirm-title" aria-describedby="admin-confirm-body">
+        <p class="eyebrow">Confirmação Administrativa</p>
+        <h2 id="admin-confirm-title" data-confirm-title>Confirmar ação</h2>
+        <p id="admin-confirm-body" data-confirm-body></p>
+        <div class="admin-confirm-actions">
+          <button type="button" class="button button-secondary" data-confirm-cancel>Cancelar</button>
+          <button type="button" class="button button-primary" data-confirm-ok>Confirmar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-toast" role="status" aria-live="polite" data-admin-toast hidden></div>
+
+    <footer class="site-footer">
+      <div class="section-inner footer-layout">
+        <p>Encontre Aqui Tech · Administração</p>
+        <p>Analytics, governança de usuários e operação</p>
+      </div>
+    </footer>
+  </body>
+</html>
