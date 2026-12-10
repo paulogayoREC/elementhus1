@@ -36,10 +36,13 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" as="image" href="assets/img/astro001-cutout.png" type="image/png">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/styles.css?v=20261209-admin">
+    <link rel="stylesheet" href="assets/css/styles.css?v=20261209-eec">
+    <link rel="stylesheet" href="assets/css/encontreecompre.css?v=20261209-eec">
     <script src="assets/js/editorial-data.js?v=20261027-editorial" defer></script>
-    <script src="assets/js/main.js?v=20261209-admin" defer></script>
-    <script src="assets/js/auth.js?v=20261209-admin" defer></script>
+    <script src="assets/js/main.js?v=20261209-eec" defer></script>
+    <script src="assets/js/auth.js?v=20261209-eec" defer></script>
+    <script src="assets/js/encontreecompre-data.js?v=20261209-eec" defer></script>
+    <script src="assets/js/encontreecompre.js?v=20261209-eec" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
@@ -63,6 +66,7 @@
         <div class="site-menu" id="site-menu" data-menu>
           <div class="nav-links">
             <a href="#editorias">Notícias Tech</a>
+            <a href="/encontreecompre">Encontre e Compre</a>
             <button class="nav-share-button" type="button" data-share-site data-share-url="https://encontreaquitech.com/" aria-label="Compartilhar Encontre Aqui Tech" title="Compartilhar">
               <span class="nav-share-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" role="img" focusable="false">
@@ -220,6 +224,102 @@
               </div>
               <p>Erro na geração de seeds pode ter reduzido a aleatoriedade de carteiras físicas e colocado milhares de endereços em risco.</p>
               <a href="/noticias#noticias-coldcard-falha-roubo-bitcoin" aria-label="Ler notícia anterior sobre a falha em carteiras COLDCARD ligada ao roubo de Bitcoin">Ler notícia anterior</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section home-shop-section" id="encontreecompre" aria-labelledby="home-shop-title" data-section-name="Encontre e Compre">
+        <div class="section-inner">
+          <div class="home-shop-header">
+            <div class="section-heading">
+              <p class="eyebrow">Encontre e Compre</p>
+              <h2 id="home-shop-title">Indicações tecnológicas selecionadas.</h2>
+              <p class="home-shop-header-copy">Destaques das nossas categorias tech com acesso direto em um clique.</p>
+            </div>
+            <div class="home-shop-controls">
+              <span class="home-shop-rotation-pill" data-home-shop-rotation>Vitrine dinâmica · alterna a cada 1h com novos produtos</span>
+              <a class="button button-secondary home-shop-all-btn" href="/encontreecompre">Ver todas as categorias</a>
+            </div>
+          </div>
+
+          <div class="eec-grid" data-home-shop-grid>
+            <article class="eec-card eec-card-home" data-product-id="casa-inteligente-smart-lampada-positivo" data-category-slug="casa-inteligente">
+              <div class="eec-card-media">
+                <span class="eec-card-badge">Casa Inteligente</span>
+                <img src="assets/img/encontreecompre/smart-lampada-wifi-positivo.avif" alt="Smart Lâmpada Wi-Fi Positivo Casa Inteligente" loading="lazy" decoding="async">
+              </div>
+              <div class="eec-card-body">
+                <h3 class="eec-card-title">Smart Lâmpada Wi-Fi Positivo Casa Inteligente</h3>
+                <div class="eec-card-footer">
+                  <a class="button button-primary eec-cta" href="https://link.amazon/B0fIYEQpU" target="_blank" rel="noopener noreferrer sponsored nofollow" aria-label="Encontre Aqui: Smart Lâmpada Wi-Fi Positivo Casa Inteligente">Encontre Aqui</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="eec-card eec-card-home" data-product-id="games-controle-dualsense-chroma-teal" data-category-slug="games">
+              <div class="eec-card-media">
+                <span class="eec-card-badge">Games</span>
+                <img src="assets/img/encontreecompre/controle-dualsense-chroma-teal.avif" alt="Controle sem fio PlayStation DualSense Chroma Teal" loading="lazy" decoding="async">
+              </div>
+              <div class="eec-card-body">
+                <h3 class="eec-card-title">Controle sem fio PlayStation DualSense™ – Chroma Teal</h3>
+                <div class="eec-card-footer">
+                  <a class="button button-primary eec-cta" href="https://link.amazon/B0gaBdpyY" target="_blank" rel="noopener noreferrer sponsored nofollow" aria-label="Encontre Aqui: Controle sem fio PlayStation DualSense Chroma Teal">Encontre Aqui</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="eec-card eec-card-home" data-product-id="impressoras-hp-deskjet-multifuncional" data-category-slug="impressoras">
+              <div class="eec-card-media">
+                <span class="eec-card-badge">Impressoras</span>
+                <img src="assets/img/encontreecompre/impressora-hp-deskjet.avif" alt="Impressora multifuncional colorida HP DeskJet" loading="lazy" decoding="async">
+              </div>
+              <div class="eec-card-body">
+                <h3 class="eec-card-title">Impressora multifuncional colorida HP DeskJet</h3>
+                <div class="eec-card-footer">
+                  <a class="button button-primary eec-cta" href="https://link.amazon/B01aye06W" target="_blank" rel="noopener noreferrer sponsored nofollow" aria-label="Encontre Aqui: Impressora multifuncional colorida HP DeskJet">Encontre Aqui</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="eec-card eec-card-home" data-product-id="monitor-lg-ultragear-27-ips-200hz" data-category-slug="monitor">
+              <div class="eec-card-media">
+                <span class="eec-card-badge">Monitor</span>
+                <img src="assets/img/encontreecompre/monitor-lg-ultragear-27-200hz.avif" alt="LG UltraGear Monitor Gamer 27 polegadas IPS 200Hz" loading="lazy" decoding="async">
+              </div>
+              <div class="eec-card-body">
+                <h3 class="eec-card-title">LG UltraGear Monitor Gamer 27" IPS 200Hz</h3>
+                <div class="eec-card-footer">
+                  <a class="button button-primary eec-cta" href="https://link.amazon/B06usSyC8" target="_blank" rel="noopener noreferrer sponsored nofollow" aria-label="Encontre Aqui: LG UltraGear Monitor Gamer 27 IPS 200Hz">Encontre Aqui</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="eec-card eec-card-home" data-product-id="pc-gamer-ryzen-7" data-category-slug="pc-gamer">
+              <div class="eec-card-media">
+                <span class="eec-card-badge">PC Gamer</span>
+                <img src="assets/img/encontreecompre/pc-gamer-ryzen-7.avif" alt="PC Gamer Ryzen 7" loading="lazy" decoding="async">
+              </div>
+              <div class="eec-card-body">
+                <h3 class="eec-card-title">PC GAMER RYZEN 7</h3>
+                <div class="eec-card-footer">
+                  <a class="button button-primary eec-cta" href="https://link.amazon/B06NSiDaG" target="_blank" rel="noopener noreferrer sponsored nofollow" aria-label="Encontre Aqui: PC GAMER RYZEN 7">Encontre Aqui</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="eec-card eec-card-home" data-product-id="placa-mae-gigabyte-b550m-aorus-elite" data-category-slug="placa-mae">
+              <div class="eec-card-media">
+                <span class="eec-card-badge">Placa-Mãe</span>
+                <img src="assets/img/encontreecompre/placa-mae-gigabyte-b550m-aorus-elite.avif" alt="Placa Mãe Gigabyte B550M AORUS ELITE" loading="lazy" decoding="async">
+              </div>
+              <div class="eec-card-body">
+                <h3 class="eec-card-title">Placa Mãe Gigabyte B550M AORUS ELITE</h3>
+                <div class="eec-card-footer">
+                  <a class="button button-primary eec-cta" href="https://link.amazon/B0djDz1yU" target="_blank" rel="noopener noreferrer sponsored nofollow" aria-label="Encontre Aqui: Placa Mãe Gigabyte B550M AORUS ELITE">Encontre Aqui</a>
+                </div>
+              </div>
             </article>
           </div>
         </div>
