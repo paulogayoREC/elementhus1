@@ -1,29 +1,29 @@
 window.editorialData = {
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-19",
   "refreshEveryDays": 2,
   "categories": {
     "noticias": {
       "label": "Noticias",
       "items": [
         {
-          "title": "Toronto passes 1-year ban on AI data centers following concerns about electricity bills, noise, among others",
-          "source": "Tom's Hardware",
-          "url": "https://www.tomshardware.com/tech-industry/data-centers/toronto-passes-1-year-ban-on-ai-data-centers-following-concerns-about-electricity-bills-noise-among-others-city-council-votes-22-2-in-favor-of-temporary-moratorium",
-          "date": "2026-12-16",
+          "title": "Best laptops 2026: Premium, budget, gaming, 2-in-1, and more",
+          "source": "PCWorld",
+          "url": "https://www.pcworld.com/article/436674/best-pc-laptops.html",
+          "date": "2026-12-17",
           "tag": "Radar tech",
           "featured": true,
           "image": "assets/img/astronaut-earth.png",
-          "summary": "The city council of Canada’s largest city just voted to pass a one-year moratorium on data centers, following in the footsteps of over 300 jurisdictions in the U.S. According to CBC , the moratorium will be in..."
+          "summary": "Shopping for a laptop is harder than it should be. A simple search quickly turns into a confusing jumble of technical specs that don’t tell you how the computer actually feels to use. Since 1983, PCWorld has be..."
         },
         {
-          "title": "Mexico exports feed US AI data center boom",
+          "title": "Strix Halo and Gorgon Halo are still scoring new design wins, but extra RAM can’t fix AMD’s compute gap",
           "source": "Tom's Hardware",
-          "url": "https://www.tomshardware.com/tech-industry/manufacturing/mexico-exports-feed-us-ai-data-center-boom-27-percent-of-the-companys-exports-are-now-electronics-including-servers-country-just-behind-taiwan-for-us-server-exports",
-          "date": "2026-12-16",
+          "url": "https://www.tomshardware.com/desktops/mini-pcs/strix-halo-and-gorgon-halo-are-still-scoring-new-design-wins-but-extra-ram-cant-fix-amds-compute-gap-nvidias-gb10-and-apple-silicon-squeeze-amds-uma-socs-on-performance-despite-early-start",
+          "date": "2026-12-18",
           "tag": "Radar tech",
           "featured": false,
           "image": "assets/img/astronaut-earth.png",
-          "summary": "Even though Mexico remains the largest exporter of cars to the U.S., President Donald Trump’s tariffs have impacted the country’s automotive exports, leading to a sharp downturn. However, it seems that the coun..."
+          "summary": "AMD's Ryzen AI Max+ SoCs were the first x86 — and indeed the first Windows-compatible — chips to pair a large pool of unified memory with an equally large integrated GPU. That AI-focused combo arrived in Januar..."
         }
       ]
     }
