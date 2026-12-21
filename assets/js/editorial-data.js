@@ -1,29 +1,29 @@
 window.editorialData = {
-  "updatedAt": "2026-12-19",
+  "updatedAt": "2026-12-21",
   "refreshEveryDays": 2,
   "categories": {
     "noticias": {
       "label": "Noticias",
       "items": [
         {
-          "title": "Best laptops 2026: Premium, budget, gaming, 2-in-1, and more",
+          "title": "OpenAI’s Skydive can’t exist in a world full of cyberattacks",
           "source": "PCWorld",
-          "url": "https://www.pcworld.com/article/436674/best-pc-laptops.html",
-          "date": "2026-12-17",
+          "url": "https://www.pcworld.com/article/3318026/openais-skydive-cant-exist-in-a-world-full-of-cyberattacks.html",
+          "date": "2026-12-21",
           "tag": "Radar tech",
           "featured": true,
           "image": "assets/img/astronaut-earth.png",
-          "summary": "Shopping for a laptop is harder than it should be. A simple search quickly turns into a confusing jumble of technical specs that don’t tell you how the computer actually feels to use. Since 1983, PCWorld has be..."
+          "summary": "I remember my interest when the iPad first launched. Star Trek fans will understand why—my first thought went to the PADDs used in the various series. I was into the idea of science fiction becoming real. Sixte..."
         },
         {
-          "title": "Strix Halo and Gorgon Halo are still scoring new design wins, but extra RAM can’t fix AMD’s compute gap",
-          "source": "Tom's Hardware",
-          "url": "https://www.tomshardware.com/desktops/mini-pcs/strix-halo-and-gorgon-halo-are-still-scoring-new-design-wins-but-extra-ram-cant-fix-amds-compute-gap-nvidias-gb10-and-apple-silicon-squeeze-amds-uma-socs-on-performance-despite-early-start",
-          "date": "2026-12-18",
+          "title": "What to Look For in a High-End Gaming Laptop",
+          "source": "PCWorld",
+          "url": "https://www.pcworld.com/article/3318943/what-to-look-for-in-a-high-end-gaming-laptop.html",
+          "date": "2026-12-21",
           "tag": "Radar tech",
           "featured": false,
           "image": "assets/img/astronaut-earth.png",
-          "summary": "AMD's Ryzen AI Max+ SoCs were the first x86 — and indeed the first Windows-compatible — chips to pair a large pool of unified memory with an equally large integrated GPU. That AI-focused combo arrived in Januar..."
+          "summary": "Alienware 18 Area-51 with up to GeForce RTX 5090 See the action on an 18-inch, 300Hz display SHOP AREA-51 (function () { document.querySelector(\"#sticky-promo-block a\").addEventListener(\"click\", function(e) { c..."
         }
       ]
     }
